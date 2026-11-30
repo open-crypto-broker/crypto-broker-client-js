@@ -3,6 +3,35 @@
 The list of commits in this changelog is automatically generated in the release process.
 The commits follow the Conventional Commit specification.
 
+## [0.6.0] - 2026-11-30
+
+### 🚀 Features
+
+- Add buf CLI tool for code generation (#116)
+- Sign verify data (#114)
+- Payload size limits from protobuf (#109)
+- Message size limits / fix: protobuf mock (#95)
+
+### 🐛 Bug Fixes
+
+- Only update minor/patch (#110)
+- Npm dependabot increase strategy (#107)
+
+### 🚜 Refactor
+
+- Spec changes & key formatting (#131)
+- [**breaking**] Protobuf update, new test structure (#128)
+- Protobuf definitions update (#122)
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to v0.6.0
+- Bump version to v0.6.0-rc.0
+- *(submodule)* Bump protobuf from `20f6677` to `fa5e431` (#124)
+- *(packages)* Bump the npm-dependencies group across 1 directory with 15 updates (#115)
+- Set schedule to sunday (#112)
+- Added dependabot config for npm packages (#96)
+
 ## [0.5.0] - 2026-08-26
 
 ### 🚀 Features
