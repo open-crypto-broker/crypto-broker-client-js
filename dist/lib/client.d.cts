@@ -517,7 +517,6 @@ export interface HashDataPayload {
   input: Uint8Array;
   metadata?: Metadata;
   outputFormat: HashOutputFormat;
-  /** SHAKE output length in bytes; omit to use the profile minimum. */
   outputBytes?: number;
 }
 export interface SignCertificatePayload {

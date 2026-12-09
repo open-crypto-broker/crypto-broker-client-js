@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it } from '@jest/globals';
 import {
   CryptoBrokerClient,
   HashDataOutputFormat,
@@ -9,6 +9,7 @@ import {
   HashDataResponse,
 } from '../proto/cryptobroker/v1/messages.js';
 import { isUUID4 } from './client.test-utils.js';
+import { mockHashData } from './client.test-setup.js';
 
 describe('CryptoBrokerClient', () => {
   const client: CryptoBrokerClient = new CryptoBrokerClient({
@@ -16,8 +17,6 @@ describe('CryptoBrokerClient', () => {
       enabled: false,
     },
   });
-
-  const hashDataRpc = jest.mocked(client['client'].HashData);
 
   it('should return a mocked hash data response', async () => {
     const payload = {
@@ -107,15 +106,15 @@ describe('CryptoBrokerClient', () => {
   it.each([undefined, 0, 48, 0xffffffff])(
     'preserves outputBytes %s on the wire',
     async (outputBytes) => {
-      hashDataRpc.mockClear();
+      mockHashData.mockClear();
       await client.hashData({
         profile: 'SHAKE128',
         input: Buffer.from('Hello world'),
         outputFormat: HashDataOutputFormat.HASH_OUTPUT_FORMAT_RAW,
         outputBytes,
       });
-      expect(hashDataRpc).toHaveBeenCalledTimes(1);
-      const request = hashDataRpc.mock.calls[0][0] as HashDataRequest;
+      expect(mockHashData).toHaveBeenCalledTimes(1);
+      const request = mockHashData.mock.calls[0][0];
       const decoded = HashDataRequest.decode(
         HashDataRequest.encode(request).finish(),
       );
@@ -126,7 +125,7 @@ describe('CryptoBrokerClient', () => {
   it.each([-1, 1.5, 0x100000000, NaN, Infinity, null, '48'])(
     'rejects outputBytes %s before making a request',
     async (outputBytes) => {
-      hashDataRpc.mockClear();
+      mockHashData.mockClear();
       await expect(
         client.hashData({
           profile: 'SHAKE128',
@@ -135,7 +134,7 @@ describe('CryptoBrokerClient', () => {
           outputBytes: outputBytes as number,
         }),
       ).rejects.toThrow('outputBytes');
-      expect(hashDataRpc).not.toHaveBeenCalled();
+      expect(mockHashData).not.toHaveBeenCalled();
     },
   );
 });

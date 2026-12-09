@@ -115,6 +115,21 @@ function assertOptionalEnumValue<E extends Record<string, string | number>>(
   assertEnumValue(value, enumType, field);
 }
 
+function assertOptionalUint32(value: unknown, field: string) {
+  if (value === undefined) {
+    return;
+  }
+
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < 0 ||
+    value > 0xffffffff
+  ) {
+    throw typeError(field, 'must be an unsigned 32-bit integer');
+  }
+}
+
 function assertOptionalUint64(value: unknown, field: string) {
   if (value === undefined) {
     return;
@@ -272,15 +287,7 @@ export function validateHashDataPayload(
   assertString(payload.profile, 'profile', maxProfileNameLen, true);
   assertEnumValue(payload.outputFormat, HashDataOutputFormat, 'outputFormat');
   assertUint8Array(payload.input, 'input');
-  if (
-    payload.outputBytes !== undefined &&
-    (typeof payload.outputBytes !== 'number' ||
-      !Number.isInteger(payload.outputBytes) ||
-      payload.outputBytes < 0 ||
-      payload.outputBytes > 0xffffffff)
-  ) {
-    throw typeError('outputBytes', 'must be an unsigned 32-bit integer');
-  }
+  assertOptionalUint32(payload.outputBytes, 'outputBytes');
 
   if (payload.input.length > maxHashDataInputBytes) {
     throw typeError('input', `too large (max ${maxHashDataInputBytes})`);

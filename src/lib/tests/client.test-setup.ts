@@ -22,6 +22,34 @@ import {
   HealthCheckResponse,
 } from '../proto/third_party/grpc/health/v1/health.js';
 
+export const mockHashData = jest
+  .fn<(input: HashDataRequest) => Promise<HashDataResponse>>()
+  .mockImplementation(async (input) => {
+    const base = {
+      hashAlgorithm: 'sha3-512',
+      descriptor: {
+        profile: 'Default',
+        operation: 'HashData',
+        algorithm: 'sha3-512',
+      },
+      metadata: {
+        id: input.metadata?.id || 'empty',
+      },
+    };
+    if (input.outputFormat === HashOutputFormat.HASH_OUTPUT_FORMAT_HEX) {
+      // HEX
+      return {
+        ...base,
+        hashValueHex:
+          '217a621302950213819fcb88a904b3e59735de83d366112dd4b817103b097d334a3a283a0fbc20aaf5b9fafc2f3d1d685e1ea812c7686840d389a99c9dfb168f',
+      };
+    }
+    return {
+      ...base,
+      hashValueRaw: new Uint8Array([0x63, 0x72, 0x79, 0x70, 0x74, 0x6f]),
+    };
+  });
+
 // Mock the protobuf client under the hood, returning the same values after doing a gRPC call functions
 jest.mock('src/lib/proto/cryptobroker/v1/messages.js', () => {
   const originalMessages = jest.requireActual<
@@ -33,33 +61,7 @@ jest.mock('src/lib/proto/cryptobroker/v1/messages.js', () => {
     // for providing a serverless response mock
     ...originalMessages,
     CryptoServiceClientImpl: jest.fn().mockImplementation(() => ({
-      HashData: jest
-        .fn<(input: HashDataRequest) => Promise<HashDataResponse>>()
-        .mockImplementation(async (input) => {
-          const base = {
-            hashAlgorithm: 'sha3-512',
-            descriptor: {
-              profile: 'Default',
-              operation: 'HashData',
-              algorithm: 'sha3-512',
-            },
-            metadata: {
-              id: input.metadata?.id || 'empty',
-            },
-          };
-          if (input.outputFormat === HashOutputFormat.HASH_OUTPUT_FORMAT_HEX) {
-            // HEX
-            return {
-              ...base,
-              hashValueHex:
-                '217a621302950213819fcb88a904b3e59735de83d366112dd4b817103b097d334a3a283a0fbc20aaf5b9fafc2f3d1d685e1ea812c7686840d389a99c9dfb168f',
-            };
-          }
-          return {
-            ...base,
-            hashValueRaw: new Uint8Array([0x63, 0x72, 0x79, 0x70, 0x74, 0x6f]),
-          };
-        }),
+      HashData: mockHashData,
       SignCertificate: jest
         .fn<
           (input: SignCertificateRequest) => Promise<SignCertificateResponse>

@@ -3525,6 +3525,10 @@ function assertOptionalEnumValue(value, enumType, field) {
 	if (value === void 0) return;
 	assertEnumValue(value, enumType, field);
 }
+function assertOptionalUint32(value, field) {
+	if (value === void 0) return;
+	if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 0xffffffff) throw typeError(field, "must be an unsigned 32-bit integer");
+}
 function assertOptionalUint64(value, field) {
 	if (value === void 0) return;
 	if (typeof value === "bigint") {
@@ -3584,7 +3588,7 @@ function validateHashDataPayload(payload) {
 	assertString(payload.profile, "profile", maxProfileNameLen, true);
 	assertEnumValue(payload.outputFormat, HashOutputFormat, "outputFormat");
 	assertUint8Array(payload.input, "input");
-	if (payload.outputBytes !== void 0 && (typeof payload.outputBytes !== "number" || !Number.isInteger(payload.outputBytes) || payload.outputBytes < 0 || payload.outputBytes > 0xffffffff)) throw typeError("outputBytes", "must be an unsigned 32-bit integer");
+	assertOptionalUint32(payload.outputBytes, "outputBytes");
 	if (payload.input.length > maxHashDataInputBytes) throw typeError("input", `too large (max ${maxHashDataInputBytes})`);
 	validateMetadata(payload.metadata);
 }
@@ -3851,7 +3855,7 @@ __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "signData", null)
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "verifyData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "healthData", null);
 const VERSION = "0.6.0";
-const GIT_HASH = "65d538844919da17fb1cf7770cb655e59bacf029";
+const GIT_HASH = "cee90de8e34b1c387682757f02480933c3fc0110";
 export { CryptoBrokerClient, DecryptDataResponse, EncryptDataResponse, GIT_HASH, HashOutputFormat as HashDataOutputFormat, HashDataResponse, SignOutputFormat as SignCertificateOutputFormat, SignCertificateResponse, SignDataResponse, SignatureFormat, VERSION };
 
 //# sourceMappingURL=client.mjs.map

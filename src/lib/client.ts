@@ -102,7 +102,6 @@ export interface HashDataPayload {
   input: Uint8Array;
   metadata?: Metadata;
   outputFormat: HashDataOutputFormat;
-  /** SHAKE output length in bytes; omit to use the profile minimum. */
   outputBytes?: number;
 }
 
