@@ -102,6 +102,8 @@ export interface HashDataPayload {
   input: Uint8Array;
   metadata?: Metadata;
   outputFormat: HashDataOutputFormat;
+  /** SHAKE output length in bytes; omit to use the profile minimum. */
+  outputBytes?: number;
 }
 
 export interface SignCertificatePayload {
@@ -314,6 +316,7 @@ export class CryptoBrokerClient {
       profile: payload.profile,
       input: payload.input,
       outputFormat: payload.outputFormat,
+      outputBytes: payload.outputBytes,
       metadata: {
         id: payload.metadata?.id || randomUUID(),
         ...(payload.metadata?.traceContext !== undefined && {

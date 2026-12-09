@@ -272,6 +272,15 @@ export function validateHashDataPayload(
   assertString(payload.profile, 'profile', maxProfileNameLen, true);
   assertEnumValue(payload.outputFormat, HashDataOutputFormat, 'outputFormat');
   assertUint8Array(payload.input, 'input');
+  if (
+    payload.outputBytes !== undefined &&
+    (typeof payload.outputBytes !== 'number' ||
+      !Number.isInteger(payload.outputBytes) ||
+      payload.outputBytes < 0 ||
+      payload.outputBytes > 0xffffffff)
+  ) {
+    throw typeError('outputBytes', 'must be an unsigned 32-bit integer');
+  }
 
   if (payload.input.length > maxHashDataInputBytes) {
     throw typeError('input', `too large (max ${maxHashDataInputBytes})`);

@@ -1834,6 +1834,7 @@ function createBaseHashDataRequest() {
 		profile: "",
 		input: /* @__PURE__ */ new Uint8Array(0),
 		outputFormat: 0,
+		outputBytes: void 0,
 		metadata: void 0
 	};
 }
@@ -1842,6 +1843,7 @@ const HashDataRequest = {
 		if (message.profile !== "") writer.uint32(10).string(message.profile);
 		if (message.input.length !== 0) writer.uint32(18).bytes(message.input);
 		if (message.outputFormat !== 0) writer.uint32(32).int32(message.outputFormat);
+		if (message.outputBytes !== void 0) writer.uint32(40).uint32(message.outputBytes);
 		if (message.metadata !== void 0) Metadata.encode(message.metadata, writer.uint32(26).fork()).join();
 		return writer;
 	},
@@ -1868,6 +1870,10 @@ const HashDataRequest = {
 						if (tag !== 32) break;
 						message.outputFormat = reader.int32();
 						continue;
+					case 5:
+						if (tag !== 40) break;
+						message.outputBytes = reader.uint32();
+						continue;
 					case 3:
 						if (tag !== 26) break;
 						message.metadata = Metadata.decode(reader, reader.uint32());
@@ -1886,6 +1892,7 @@ const HashDataRequest = {
 			profile: isSet$1(object.profile) ? globalThis.String(object.profile) : "",
 			input: isSet$1(object.input) ? bytesFromBase64(object.input) : /* @__PURE__ */ new Uint8Array(0),
 			outputFormat: isSet$1(object.outputFormat) ? hashOutputFormatFromJSON(object.outputFormat) : isSet$1(object.output_format) ? hashOutputFormatFromJSON(object.output_format) : 0,
+			outputBytes: isSet$1(object.outputBytes) ? globalThis.Number(object.outputBytes) : isSet$1(object.output_bytes) ? globalThis.Number(object.output_bytes) : void 0,
 			metadata: isSet$1(object.metadata) ? Metadata.fromJSON(object.metadata) : void 0
 		};
 	},
@@ -1894,6 +1901,7 @@ const HashDataRequest = {
 		if (message.profile !== "") obj.profile = message.profile;
 		if (message.input.length !== 0) obj.input = base64FromBytes(message.input);
 		if (message.outputFormat !== 0) obj.outputFormat = hashOutputFormatToJSON(message.outputFormat);
+		if (message.outputBytes !== void 0) obj.outputBytes = Math.round(message.outputBytes);
 		if (message.metadata !== void 0) obj.metadata = Metadata.toJSON(message.metadata);
 		return obj;
 	},
@@ -1905,6 +1913,7 @@ const HashDataRequest = {
 		message.profile = object.profile ?? "";
 		message.input = object.input ?? /* @__PURE__ */ new Uint8Array(0);
 		message.outputFormat = object.outputFormat ?? 0;
+		message.outputBytes = object.outputBytes ?? void 0;
 		message.metadata = object.metadata !== void 0 && object.metadata !== null ? Metadata.fromPartial(object.metadata) : void 0;
 		return message;
 	}
@@ -3575,6 +3584,7 @@ function validateHashDataPayload(payload) {
 	assertString(payload.profile, "profile", maxProfileNameLen, true);
 	assertEnumValue(payload.outputFormat, HashOutputFormat, "outputFormat");
 	assertUint8Array(payload.input, "input");
+	if (payload.outputBytes !== void 0 && (typeof payload.outputBytes !== "number" || !Number.isInteger(payload.outputBytes) || payload.outputBytes < 0 || payload.outputBytes > 0xffffffff)) throw typeError("outputBytes", "must be an unsigned 32-bit integer");
 	if (payload.input.length > maxHashDataInputBytes) throw typeError("input", `too large (max ${maxHashDataInputBytes})`);
 	validateMetadata(payload.metadata);
 }
@@ -3740,6 +3750,7 @@ var CryptoBrokerClient = class CryptoBrokerClient {
 			profile: payload.profile,
 			input: payload.input,
 			outputFormat: payload.outputFormat,
+			outputBytes: payload.outputBytes,
 			metadata: {
 				id: payload.metadata?.id || randomUUID(),
 				...payload.metadata?.traceContext !== void 0 && { traceContext: payload.metadata?.traceContext }
@@ -3839,8 +3850,8 @@ __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "decryptData", nu
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "signData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "verifyData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "healthData", null);
-const VERSION = "0.5.0";
-const GIT_HASH = "3c235183f6e61438b1879b3e98b17ee2cba0c9d1";
+const VERSION = "0.6.0";
+const GIT_HASH = "65d538844919da17fb1cf7770cb655e59bacf029";
 export { CryptoBrokerClient, DecryptDataResponse, EncryptDataResponse, GIT_HASH, HashOutputFormat as HashDataOutputFormat, HashDataResponse, SignOutputFormat as SignCertificateOutputFormat, SignCertificateResponse, SignDataResponse, SignatureFormat, VERSION };
 
 //# sourceMappingURL=client.mjs.map
