@@ -1,15 +1,15 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import {
   CryptoBrokerClient,
   HashDataOutputFormat,
   HashDataPayload,
 } from '../client.js';
 import {
+  CryptoServiceClientImpl,
   HashDataRequest,
   HashDataResponse,
 } from '../proto/cryptobroker/v1/messages.js';
 import { isUUID4 } from './client.test-utils.js';
-import { mockHashData } from './client.test-setup.js';
 
 describe('CryptoBrokerClient', () => {
   const client: CryptoBrokerClient = new CryptoBrokerClient({
@@ -17,6 +17,10 @@ describe('CryptoBrokerClient', () => {
       enabled: false,
     },
   });
+
+  const mockClient = jest.mocked(CryptoServiceClientImpl).mock.results[0]
+    .value as jest.Mocked<CryptoServiceClientImpl>;
+  const mockHashData = mockClient.HashData;
 
   it('should return a mocked hash data response', async () => {
     const payload = {
