@@ -367,7 +367,10 @@ export interface CryptoDescriptor {
   profile: string;
   /** The API that produced the artifact, e.g. "HashData", "SignCertificate", "EncryptData". */
   operation: string;
-  /** The concrete algorithm actually used, e.g. "sha3-512", "aes-gcm". */
+  /**
+   * The concrete algorithm actually used, e.g. "sha3-512", "aes-128-gcm".
+   * For extendable-output functions the output length in bits is appended, e.g. "shake-256/512".
+   */
   algorithm: string;
 }
 
@@ -462,6 +465,8 @@ export interface HashDataRequest {
   profile: string;
   input: Uint8Array;
   outputFormat: HashOutputFormat;
+  /** For extendable-output functions (SHAKE128, SHAKE256). */
+  outputBytes?: number | undefined;
   metadata: Metadata | undefined;
 }
 
@@ -1780,6 +1785,7 @@ function createBaseHashDataRequest(): HashDataRequest {
     profile: '',
     input: new Uint8Array(0),
     outputFormat: 0,
+    outputBytes: undefined,
     metadata: undefined,
   };
 }
@@ -1797,6 +1803,9 @@ export const HashDataRequest: MessageFns<HashDataRequest> = {
     }
     if (message.outputFormat !== 0) {
       writer.uint32(32).int32(message.outputFormat);
+    }
+    if (message.outputBytes !== undefined) {
+      writer.uint32(40).uint32(message.outputBytes);
     }
     if (message.metadata !== undefined) {
       Metadata.encode(message.metadata, writer.uint32(26).fork()).join();
@@ -1842,6 +1851,14 @@ export const HashDataRequest: MessageFns<HashDataRequest> = {
             message.outputFormat = reader.int32() as any;
             continue;
           }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.outputBytes = reader.uint32();
+            continue;
+          }
           case 3: {
             if (tag !== 26) {
               break;
@@ -1873,6 +1890,11 @@ export const HashDataRequest: MessageFns<HashDataRequest> = {
         : isSet(object.output_format)
           ? hashOutputFormatFromJSON(object.output_format)
           : 0,
+      outputBytes: isSet(object.outputBytes)
+        ? globalThis.Number(object.outputBytes)
+        : isSet(object.output_bytes)
+          ? globalThis.Number(object.output_bytes)
+          : undefined,
       metadata: isSet(object.metadata)
         ? Metadata.fromJSON(object.metadata)
         : undefined,
@@ -1889,6 +1911,9 @@ export const HashDataRequest: MessageFns<HashDataRequest> = {
     }
     if (message.outputFormat !== 0) {
       obj.outputFormat = hashOutputFormatToJSON(message.outputFormat);
+    }
+    if (message.outputBytes !== undefined) {
+      obj.outputBytes = Math.round(message.outputBytes);
     }
     if (message.metadata !== undefined) {
       obj.metadata = Metadata.toJSON(message.metadata);
@@ -1908,6 +1933,7 @@ export const HashDataRequest: MessageFns<HashDataRequest> = {
     message.profile = object.profile ?? '';
     message.input = object.input ?? new Uint8Array(0);
     message.outputFormat = object.outputFormat ?? 0;
+    message.outputBytes = object.outputBytes ?? undefined;
     message.metadata =
       object.metadata !== undefined && object.metadata !== null
         ? Metadata.fromPartial(object.metadata)

@@ -318,7 +318,10 @@ interface CryptoDescriptor {
   profile: string;
   /** The API that produced the artifact, e.g. "HashData", "SignCertificate", "EncryptData". */
   operation: string;
-  /** The concrete algorithm actually used, e.g. "sha3-512", "aes-gcm". */
+  /**
+   * The concrete algorithm actually used, e.g. "sha3-512", "aes-128-gcm".
+   * For extendable-output functions the output length in bits is appended, e.g. "shake-256/512".
+   */
   algorithm: string;
 }
 /**
@@ -515,6 +518,7 @@ export interface HashDataPayload {
   input: Uint8Array;
   metadata?: Metadata;
   outputFormat: HashOutputFormat;
+  outputBytes?: number;
 }
 export interface SignCertificatePayload {
   profile: string;

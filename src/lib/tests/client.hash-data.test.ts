@@ -1,10 +1,11 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import {
   CryptoBrokerClient,
   HashDataOutputFormat,
   HashDataPayload,
 } from '../client.js';
 import {
+  CryptoServiceClientImpl,
   HashDataRequest,
   HashDataResponse,
 } from '../proto/cryptobroker/v1/messages.js';
@@ -16,6 +17,10 @@ describe('CryptoBrokerClient', () => {
       enabled: false,
     },
   });
+
+  const mockClient = jest.mocked(CryptoServiceClientImpl).mock.results[0]
+    .value as jest.Mocked<CryptoServiceClientImpl>;
+  const mockHashData = mockClient.HashData;
 
   it('should return a mocked hash data response', async () => {
     const payload = {
@@ -102,4 +107,38 @@ describe('CryptoBrokerClient', () => {
     expect(response.metadata?.id).not.toEqual('empty');
     expect(isUUID4(response.metadata?.id)).toBeTruthy();
   });
+  it.each([undefined, 0, 48, 0xffffffff])(
+    'preserves outputBytes %s on the wire',
+    async (outputBytes) => {
+      mockHashData.mockClear();
+      await client.hashData({
+        profile: 'SHAKE128',
+        input: Buffer.from('Hello world'),
+        outputFormat: HashDataOutputFormat.HASH_OUTPUT_FORMAT_RAW,
+        outputBytes,
+      });
+      expect(mockHashData).toHaveBeenCalledTimes(1);
+      const request = mockHashData.mock.calls[0][0];
+      const decoded = HashDataRequest.decode(
+        HashDataRequest.encode(request).finish(),
+      );
+      expect(decoded.outputBytes).toBe(outputBytes);
+    },
+  );
+
+  it.each([-1, 1.5, 0x100000000, NaN, Infinity, null, '48'])(
+    'rejects outputBytes %s before making a request',
+    async (outputBytes) => {
+      mockHashData.mockClear();
+      await expect(
+        client.hashData({
+          profile: 'SHAKE128',
+          input: Buffer.from('Hello world'),
+          outputFormat: HashDataOutputFormat.HASH_OUTPUT_FORMAT_RAW,
+          outputBytes: outputBytes as number,
+        }),
+      ).rejects.toThrow('outputBytes');
+      expect(mockHashData).not.toHaveBeenCalled();
+    },
+  );
 });
