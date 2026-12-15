@@ -220,7 +220,7 @@ describe('CryptoBrokerClient', () => {
         signatureFormat: SignatureFormat.SIGNATURE_FORMAT_RAW,
         metadata: { id: 'mocked-id' },
       }),
-    ).rejects.toThrow('Unsupported Key');
+    ).rejects.toThrow('Unsupported PEM variant');
     await expect(
       client.verifyData({
         profile: 'Default',
@@ -236,6 +236,6 @@ describe('CryptoBrokerClient', () => {
         signatureFormat: SignatureFormat.SIGNATURE_FORMAT_RAW,
         metadata: { id: 'mocked-id' },
       }),
-    ).rejects.toThrow('Unexpected Key');
+    ).rejects.toThrow('Unexpected key type');
   });
 });

@@ -36,8 +36,7 @@ jest.mock('src/lib/proto/cryptobroker/v1/messages.js', () => {
       HashData: jest
         .fn<(input: HashDataRequest) => Promise<HashDataResponse>>()
         .mockImplementation(async (input) => {
-          const base = {
-            hashAlgorithm: 'sha3-512',
+          const base: HashDataResponse = {
             descriptor: {
               profile: 'Default',
               operation: 'HashData',
