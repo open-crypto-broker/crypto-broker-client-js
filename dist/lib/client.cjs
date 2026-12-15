@@ -3880,7 +3880,7 @@ __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "signData", null)
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "verifyData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "healthData", null);
 const VERSION = "0.6.0";
-const GIT_HASH = "e9f28dcf5cf21642258b33fb6cc313108c528ac7";
+const GIT_HASH = "0a33e2a124da219ddba270be4d37f4081bf143bd";
 exports.CryptoBrokerClient = CryptoBrokerClient;
 exports.DecryptDataResponse = DecryptDataResponse;
 exports.EncryptDataResponse = EncryptDataResponse;
