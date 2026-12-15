@@ -4,7 +4,11 @@ import {
   SignCertificateOutputFormat,
   SignCertificatePayload,
 } from '../client.js';
-import { SignCertificateResponse } from '../proto/cryptobroker/v1/messages.js';
+import {
+  PayloadLimits,
+  SignCertificateRequest,
+  SignCertificateResponse,
+} from '../proto/cryptobroker/v1/messages.js';
 import { isUUID4 } from './client.test-utils.js';
 
 describe('CryptoBrokerClient', () => {
@@ -153,7 +157,7 @@ cUZg4IA9bHw0i3z+r7/CHPIifhZVJgN4PBB8UavfKVVzpSAXTN6k4EeDEA==
   });
 
   it('sign certificate should autofill the metadata', async () => {
-    const payload = {
+    const payload: SignCertificatePayload = {
       profile: 'Default',
       csr: 'mocked-csr',
       caCert: 'mocked-cert',
@@ -162,8 +166,8 @@ cUZg4IA9bHw0i3z+r7/CHPIifhZVJgN4PBB8UavfKVVzpSAXTN6k4EeDEA==
           keyId: 'mocked-key-id',
         },
       },
-      validNotBeforeOffset: '0',
-      validNotAfterOffset: '1',
+      validNotBefore: 0n,
+      validNotAfter: 1n,
       subject: 'CN=Test',
       crlDistributionPoints: ['http://example.com/crl'],
       outputFormat: SignCertificateOutputFormat.SIGN_OUTPUT_FORMAT_PEM,
@@ -202,7 +206,7 @@ cUZg4IA9bHw0i3z+r7/CHPIifhZVJgN4PBB8UavfKVVzpSAXTN6k4EeDEA==
   });
 
   it('should return mocked sign certificate response (PEM-encoded)', async () => {
-    const payload = {
+    const payload: SignCertificatePayload = {
       profile: 'Default',
       csr: 'mocked-csr',
       caCert: 'mocked-cert',
@@ -211,8 +215,8 @@ cUZg4IA9bHw0i3z+r7/CHPIifhZVJgN4PBB8UavfKVVzpSAXTN6k4EeDEA==
           keyId: 'mocked-key-id',
         },
       },
-      validNotBeforeOffset: '0',
-      validNotAfterOffset: '1',
+      validNotBefore: 0n,
+      validNotAfter: 1n,
       subject: 'CN=Test',
       crlDistributionPoints: ['http://example.com/crl'],
       outputFormat: SignCertificateOutputFormat.SIGN_OUTPUT_FORMAT_PEM,
@@ -248,5 +252,67 @@ cUZg4IA9bHw0i3z+r7/CHPIifhZVJgN4PBB8UavfKVVzpSAXTN6k4EeDEA==
     expect(response.metadata).toBeDefined();
     expect(response.metadata?.id).not.toEqual('empty');
     expect(isUUID4(response.metadata?.id)).toBeTruthy();
+  });
+
+  // check the limits
+  it.each<[Partial<SignCertificateRequest>, string]>([
+    [{ profile: '' }, 'profile'],
+    [
+      { profile: 'A'.repeat(PayloadLimits.PAYLOAD_LIMITS_PROFILE_MAX_LEN + 1) },
+      'profile',
+    ],
+    [{ keySource: undefined }, 'keySource'],
+    [{ caCert: '' }, 'caCert'],
+    [
+      {
+        csr: 'A'.repeat(
+          PayloadLimits.PAYLOAD_LIMITS_SIGN_CERTIFICATE_CSR_MAX_LEN + 1,
+        ),
+      },
+      'csr',
+    ],
+    [
+      {
+        keySource: {
+          single: {
+            keyId: 'A'.repeat(
+              PayloadLimits.PAYLOAD_LIMITS_ENCRYPT_DECRYPT_DATA_KEYSOURCE_KEY_ID_MAX_LEN +
+                1,
+            ),
+          },
+        },
+      },
+      'keySource.single.keyId',
+    ],
+    [
+      {
+        caCert: 'A'.repeat(
+          PayloadLimits.PAYLOAD_LIMITS_SIGN_CERTIFICATE_CA_CERT_MAX_LEN + 1,
+        ),
+      },
+      'caCert',
+    ],
+    [
+      {
+        crlDistributionPoints: [
+          'A'.repeat(
+            PayloadLimits.PAYLOAD_LIMITS_SIGN_CERTIFICATE_DISTRIBUTION_POINT_MAX_LEN +
+              1,
+          ),
+        ],
+      },
+      'crlDistributionPoints[0]',
+    ],
+  ])('should reject invalid certificate fields (%#)', async (fields, field) => {
+    await expect(
+      client.signCertificate({
+        profile: 'Default',
+        csr: 'mocked-csr',
+        keySource: { single: { keyId: 'mocked-key-id' } },
+        caCert: 'mocked-cert',
+        outputFormat: SignCertificateOutputFormat.SIGN_OUTPUT_FORMAT_PEM,
+        ...fields,
+      } as SignCertificatePayload),
+    ).rejects.toThrow(field);
   });
 });

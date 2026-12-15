@@ -7,12 +7,14 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -43,20 +45,19 @@ const defaultServiceConfig = { methodConfig: [{
 }] };
 // src/lib/utils/conversions.ts
 function toPKCS8DER(key, mode) {
-	const pemPatterns = {
-		private: /^\s*-----BEGIN ([A-Z0-9 -]*?)PRIVATE KEY-----([A-Za-z0-9+/=\s]*)-----END \1PRIVATE KEY-----\s*$/,
-		public: /^\s*-----BEGIN ([A-Z0-9 -]*?)PUBLIC KEY-----([A-Za-z0-9+/=\s]*)-----END \1PUBLIC KEY-----\s*$/
-	};
 	const keyDescriptions = {
-		private: "an unencrypted PKCS#8 private key",
-		public: "a SubjectPublicKeyInfo (SPKI) public key"
+		private: "an unencrypted PKCS#8 private key (single block)",
+		public: "a SubjectPublicKeyInfo (SPKI) public key (single block)"
 	};
+	const pemPattern = /^\s*-----BEGIN ([A-Z0-9 -]*?)(PRIVATE|PUBLIC) KEY-----([A-Za-z0-9+/=\s]*)-----END \1\2 KEY-----\s*$/;
 	const decodedKey = new TextDecoder().decode(key);
-	const isPrivate = mode === "private";
-	const pem = decodedKey.match(pemPatterns[mode]);
-	if (!pem && decodedKey.match(pemPatterns[isPrivate ? "public" : "private"])) throw new TypeError(`Unexpected Key: The key must be ${keyDescriptions[mode]}`);
-	if (pem && pem[1] !== "") throw new TypeError(`Unsupported Key: The key must be ${keyDescriptions[mode]}!`);
-	return pem ? new Uint8Array(Buffer.from(pem[2], "base64")) : key;
+	if (decodedKey.match(/^\s*-----BEGIN(.*)\s*$/s)) {
+		const pem = decodedKey.match(pemPattern);
+		if (!pem) throw new TypeError(`Unsupported key format: The key must be ${keyDescriptions[mode]}!`);
+		if (pem && pem[1] !== "") throw new TypeError(`Unsupported PEM variant: The key must be ${keyDescriptions[mode]}!`);
+		if (pem && pem[2].toLowerCase() !== mode) throw new TypeError(`Unexpected key type: The key must be ${keyDescriptions[mode]}!`);
+		return new Uint8Array(Buffer.from(pem[3], "base64"));
+	} else return key;
 }
 function formatValidateSignKeySource(sks, mode) {
 	if (sks.single !== void 0) return {
@@ -3684,7 +3685,7 @@ function validateVerifyDataPayload(payload) {
 	validateMetadata(payload.metadata);
 	validateSignKeySource(payload.keySource);
 }
-// \0@oxc-project+runtime@0.159.0/helpers/esm/decorate.js
+// \0@oxc-project+runtime@0.162.0/helpers/esm/decorate.js
 function __decorate(decorators, target, key, desc) {
 	var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -3879,7 +3880,7 @@ __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "signData", null)
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "verifyData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "healthData", null);
 const VERSION = "0.6.0";
-const GIT_HASH = "cee90de8e34b1c387682757f02480933c3fc0110";
+const GIT_HASH = "0a33e2a124da219ddba270be4d37f4081bf143bd";
 exports.CryptoBrokerClient = CryptoBrokerClient;
 exports.DecryptDataResponse = DecryptDataResponse;
 exports.EncryptDataResponse = EncryptDataResponse;
