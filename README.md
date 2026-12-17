@@ -50,6 +50,7 @@ const hashDataResponse: HashDataResponse = await cryptoLib.hashData({
     input: Buffer.from(data),
     outputFormat: HashDataOutputFormat.HASH_OUTPUT_FORMAT_HEX,
     // Optional values
+    outputBytes: 128 // note, that this can only be provided if an XOF (like SHAKE) is used
     metadata: {
         id : randomUUID(),
     },
