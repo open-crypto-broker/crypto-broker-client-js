@@ -3,6 +3,28 @@
 The list of commits in this changelog is automatically generated in the release process.
 The commits follow the Conventional Commit specification.
 
+## [0.6.1] - 2026-12-17
+
+### 🚀 Features
+
+- Pin to latest version (#142)
+- Pin Taskfile version (#139)
+- Pin internal workflows (#140)
+- Support SHAKE output size (#136)
+
+### 🐛 Bug Fixes
+
+- Key format and tests (#141)
+
+### 📚 Documentation
+
+- Readme and package updates (#143)
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to v0.6.1
+- Bump version to v0.6.1-rc.0
+
 ## [0.6.0] - 2026-11-30
 
 ### 🚀 Features
