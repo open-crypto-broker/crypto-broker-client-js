@@ -3685,7 +3685,7 @@ function validateVerifyDataPayload(payload) {
 	validateMetadata(payload.metadata);
 	validateSignKeySource(payload.keySource);
 }
-// \0@oxc-project+runtime@0.162.0/helpers/esm/decorate.js
+// \0@oxc-project+runtime@0.163.0/helpers/esm/decorate.js
 function __decorate(decorators, target, key, desc) {
 	var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -3880,7 +3880,7 @@ __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "signData", null)
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "verifyData", null);
 __decorate([WithCircuitBreaker], CryptoBrokerClient.prototype, "healthData", null);
 const VERSION = "0.6.0";
-const GIT_HASH = "0a33e2a124da219ddba270be4d37f4081bf143bd";
+const GIT_HASH = "ee2046484c18e69a12d53474f61021d8048aedc5";
 exports.CryptoBrokerClient = CryptoBrokerClient;
 exports.DecryptDataResponse = DecryptDataResponse;
 exports.EncryptDataResponse = EncryptDataResponse;
